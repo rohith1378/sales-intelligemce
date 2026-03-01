@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Analytics Command Center — Sales Operations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Specific adjustments for sales.html that aren't in dashboard.css */
+        .chart-wrap {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+
+            .grid,
+            .kpi-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-top: 16px;
+        }
+
+        .form-row input,
+        .form-row select {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .data-mgmt {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        /* Range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            outline: none;
+            border: none;
+            padding: 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 24px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-btn);
+            box-shadow: var(--shadow-card);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 0.875rem;
+            transform: translateY(100px);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            z-index: 9999;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Layout Structure */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -260px;
+            width: 260px;
+            height: 100%;
+            z-index: 1000;
+            padding-top: 80px;
+            transition: left 0.3s ease;
+        }
+
+        #sidebar.open {
+            left: 0;
+        }
+
+        #sidebar a {
+            display: block;
+            padding: 16px 24px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 999;
+        }
+
+        #overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hamburger {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 4px;
+        }
+
+        /* Quick Analysis gain display */
+        .gain-val {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 600;
+            color: #10B981;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar">
+        <a href="/" onclick="closeSidebar()">Home</a>
+        <a href="/sales" onclick="closeSidebar()">Sales Operations</a>
+        <a href="/insights" onclick="closeSidebar()">Data Insights</a>
+    </div>
+    <div id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="container animate-fade-up">
+        <!-- Top Nav -->
+        <div class="top-nav">
+            <div class="hamburger" onclick="toggleSidebar()">☰</div>
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header
+            style="text-align: center; border: none; padding: 0; margin-bottom: 40px; box-shadow: none; background: transparent;">
+            <h1>Sales Operations</h1>
+            <p style="color: var(--text-secondary); font-size: 1rem;">Predictive Analytics Command Center</p>
+        </header>
+
+        <!-- KPI Cards -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <h3>Total Revenue</h3>
+                <div class="value text-accent" id="kpi-total">₹0</div>
+                <div class="trend text-muted">Year to Date</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Avg Order Value</h3>
+                <div class="value text-accent" id="kpi-aov">₹0</div>
+                <div class="trend text-muted">Across all regions</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Projected Growth</h3>
+                <div class="value text-accent" id="kpi-growth">0%</div>
+                <div class="trend">Expected performance</div>
+            </div>
+        </div>
+
+        <!-- Strategic Chart -->
+        <div class="card" style="margin-bottom: 24px;">
+            <span class="section-label">Strategic Forecast</span>
+            <h2>Actual vs. Target</h2>
+            <div class="chart-wrap">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Add Sale -->
+            <div class="card">
+                <span class="section-label">Add Record</span>
+                <h3>Add Sales Entry</h3>
+                <form id="addSalesForm" class="form-row">
+                    <input type="date" id="orderDate" required>
+                    <select id="country" required>
+                        <option value="">Country</option>
+                        <option value="India">India</option>
+                        <option value="USA">USA</option>
+                        <option value="UK">UK</option>
+                        <option value="Germany">Germany</option>
+                        <option value="Canada">Canada</option>
+                    </select>
+                    <input type="number" id="amount" placeholder="Amount ₹" required style="width: 100%;">
+                    <button type="submit" class="btn btn-primary" style="width: auto;">Add Record</button>
+                </form>
+            </div>
+
+            <!-- Sensitivity -->
+            <div class="card">
+                <span class="section-label">Sensitivity</span>
+                <h3>Quick Analysis</h3>
+                <div style="margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <span style="font-size: 0.875rem; font-weight: 500; color: var(--text-secondary);">Conversion
+                            Increase</span>
+                        <span style="font-weight: 600; color: var(--accent);"><span id="v1">0</span>%</span>
+                    </div>
+                    <input type="range" id="s1" min="0" max="30" value="0">
+                    <div style="margin-top: 24px;">
+                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 4px;">Potential
+                            Gain</div>
+                        <div class="gain-val" id="gain">₹0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management -->
+        <div class="card" style="margin-top: 24px;">
+            <span class="section-label">Data Management</span>
+            <h3>Operations</h3>
+            <div class="data-mgmt">
+                <button id="exportBtn" class="btn btn-ghost">Export Data</button>
+                <button id="resetBtn" class="btn btn-ghost" style="color: #EF4444; border-color: #EF4444;">Reset
+                    System</button>
+            </div>
+        </div>
+
+        <footer style="text-align: center; padding: 40px 0; color: var(--text-secondary); font-size: 0.875rem;">
+            Predictive Analytics Command Center &copy; 2026
+        </footer>
+    </div>
+
+    <div id="toast">Record added successfully</div>
+
+    <script>
+        let mainChart;
+        const format = (v) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(v);
+
+        async function init() {
+            const kRes = await fetch('/api/kpis'); const k = await kRes.json();
+            document.getElementById('kpi-total').innerText = format(k.total_sales);
+            document.getElementById('kpi-aov').innerText = format(k.average_order_value);
+            document.getElementById('kpi-growth').innerText = k.projected_growth.toFixed(1) + '%';
+
+            const growthEl = document.getElementById('kpi-growth').nextElementSibling;
+            if (k.projected_growth > 0) {
+                growthEl.innerHTML = '<span class="trend positive">↑ Upward trend</span>';
+            } else if (k.projected_growth < 0) {
+                growthEl.innerHTML = '<span class="trend negative">↓ Downward trend</span>';
+            }
+
+            const hRes = await fetch('/api/historical'); const h = await hRes.json();
+            const fRes = await fetch('/api/forecast'); const f = await fRes.json();
+
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            if (mainChart) mainChart.destroy();
+
+            // Desaturated color palette for light theme
+            Chart.defaults.color = '#6B7280';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            mainChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [...h.map(d => d.month), ...f.map(d => d.Month)],
+                    datasets: [
+                        {
+                            label: 'Actual',
+                            data: h.map(d => d.revenue),
+                            borderColor: '#4F46E5', // Slate Blue
+                            backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#FFFFFF',
+                            pointBorderColor: '#4F46E5',
+                            pointHoverBackgroundColor: '#4F46E5',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Target Forecast',
+                            data: [...new Array(h.length - 1).fill(null), h[h.length - 1].revenue, ...f.map(d => d['Expected Revenue'])],
+                            borderColor: '#0EA5E9', // Sky Blue
+                            borderDash: [5, 5],
+                            tension: 0.3,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#F3F4F6' },
+                            border: { display: false },
+                            ticks: {
+                                callback: function (value) {
+                                    if (value >= 1000000) return '₹' + (value / 1000000).toFixed(1) + 'M';
+                                    if (value >= 1000) return '₹' + (value / 1000).toFixed(0) + 'k';
+                                    return '₹' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            border: { color: '#E5E7EB' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                boxWidth: 8
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#FFFFFF',
+                            titleColor: '#111827',
+                            bodyColor: '#6B7280',
+                            borderColor: '#E5E7EB',
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 6,
+                            usePointStyle: true,
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Sensitivity
+        document.getElementById('s1').addEventListener('input', async (e) => {
+            document.getElementById('v1').innerText = e.target.value;
+            try {
+                const res = await fetch(`/api/sensitivity?conversion=${e.target.value}&deal_size=0`);
+                const d = await res.json();
+                document.getElementById('gain').innerText = '+' + format(d.difference);
+            } catch (err) { }
+        });
+
+        // Toast
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            if (msg) t.innerText = msg;
+            t.className = "show";
+            setTimeout(() => t.className = "", 3000);
+        }
+
+        document.getElementById('addSalesForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const orderDate = document.getElementById('orderDate').value;
+            const country = document.getElementById('country').value;
+            const amount = document.getElementById('amount').value;
+
+            if (!orderDate || !country || !amount) { alert("Please fill all fields."); return; }
+
+            try {
+                const response = await fetch('/api/add_sales', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        order_date: orderDate,
+                        country: country,
+                        state: 'N/A',
+                        product_category: 'General',
+                        sales_amount: amount
+                    })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    showToast('Record added successfully');
+                    document.getElementById('addSalesForm').reset();
+                    await init();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        };
+
+        // Export CSV
+        document.getElementById('exportBtn').onclick = async () => {
+            try {
+                const response = await fetch('/api/export');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sales_data_export.csv';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (e) {
+                alert('Export failed: ' + e);
+            }
+        };
+
+        // Reset
+        document.getElementById('resetBtn').onclick = async () => {
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                try {
+                    const response = await fetch('/api/reset', { method: 'POST' });
+                    const data = await response.json();
+                    showToast(data.message);
+                    setTimeout(() => location.reload(), 1500);
+                } catch (e) {
+                    alert('Reset failed: ' + e);
+                }
+            }
+        };
+
+        // Sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('overlay').classList.add('open');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('open');
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

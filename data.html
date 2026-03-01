@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI — Sales Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <!-- Hamburger Menu -->
+    <div id="hamburger-menu" onclick="toggleSidebar()">☰</div>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <a href="/" onclick="closeSidebar()">Home</a>
+        <a href="/insights" onclick="closeSidebar()">Data Insights</a>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" onclick="closeSidebar()"></div>
+
+    <h1>PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI</h1>
+    <div id="sales-chart" style="width: 80%; height: 400px;"></div>
+    <div id="forecast">Loading forecast...</div>
+    <script>
+        fetch('/api/sales').then(r => r.json()).then(data => {
+            const ctx = document.getElementById('sales-chart').getContext('2d');
+            new Chart(ctx, { type: 'bar', data: { labels: data.map(d => d.product), datasets: [{ label: 'Amount', data: data.map(d => d.amount) }] } });
+        });
+        fetch('/api/forecast').then(r => r.json()).then(data => {
+            document.getElementById('forecast').innerText = `Predicted Revenue: $${data.predicted_revenue.toFixed(2)} (${data.confidence})`;
+        });
+
+        // Sidebar toggle functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.remove('open');
+            overlay.classList.remove('open');
+        }
+    </script>
+</body>
+
+</html>

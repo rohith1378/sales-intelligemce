@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI</title>
+    <meta name="description"
+        content="PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI for teams who can't afford to be wrong. Revenue forecasting powered by Antigravity AI.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ═════════════════════════════════════════════════════
+           PREDICTIVE SALES INTELLIGENCE — CYBERPUNK DESIGN SYSTEM
+           ═════════════════════════════════════════════════════ */
+
+        :root {
+            /* Backgrounds */
+            --bg: #060a12;
+            --surface: #0b1826;
+            --panel: #0d1f30;
+            --panel-hi: #112840;
+
+            /* Accents */
+            --cyan: #00d2ff;
+            --acid: #39ff14;
+            --magenta: #ff0090;
+            --amber: #ffb700;
+
+            /* Text */
+            --text: #e2edf4;
+            --text-mid: #8ba3b8;
+            --text-dim: #4a6578;
+
+            /* Borders */
+            --border-lo: rgba(0, 210, 255, 0.06);
+            --border-md: rgba(0, 210, 255, 0.12);
+            --border-hi: rgba(0, 210, 255, 0.25);
+
+            /* Fonts */
+            --font-display: 'Orbitron', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+            --font-body: 'Syne', sans-serif;
+        }
+
+        /* ═══ RESET ═══ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.7;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        a {
+            color: var(--text-mid);
+            text-decoration: none;
+            cursor: none;
+        }
+
+        button {
+            cursor: none;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* ═══ NOISE GRAIN OVERLAY ═══ */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.025;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ═══ DOT GRID ═══ */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(rgba(0, 210, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 210, 255, 0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ═══ AMBIENT ORBS ═══ */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-cyan {
+            width: 500px;
+            height: 500px;
+            background: var(--cyan);
+            top: -120px;
+            left: -120px;
+            opacity: 0.05;
+        }
+
+        .orb-magenta {
+            width: 450px;
+            height: 450px;
+            background: var(--magenta);
+            bottom: -150px;
+            right: -120px;
+            opacity: 0.04;
+        }
+
+        .orb-acid {
+            width: 300px;
+            height: 300px;
+            background: var(--acid);
+            top: 40%;
+            right: 5%;
+            opacity: 0.03;
+        }
+
+        /* ═══ CUSTOM CURSOR ═══ */
+        .cursor-dot {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            mix-blend-mode: screen;
+            transition: transform 0.1s;
+        }
+
+        .cursor-ring {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(0, 210, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            mix-blend-mode: screen;
+        }
+
+        .cursor-dot.hover {
+            transform: scale(2);
+            background: var(--acid);
+        }
+
+        /* ═══ NAVIGATION ═══ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 56px;
+            background: rgba(6, 10, 18, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-lo);
+            z-index: 1000;
+        }
+
+        .nav-logo {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--cyan);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-cta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 10px 24px;
+            background: var(--cyan);
+            color: var(--bg);
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-cta:hover {
+            box-shadow: 0 0 40px rgba(0, 210, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* ═══ STATUS BAR ═══ */
+        .status-bar {
+            position: fixed;
+            top: 68px;
+            left: 0;
+            right: 0;
+            height: 32px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-lo);
+            overflow: hidden;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+        }
+
+        .status-scroll {
+            display: flex;
+            gap: 60px;
+            animation: statusScroll 30s linear infinite;
+            white-space: nowrap;
+        }
+
+        .status-item {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-item .val {
+            color: var(--cyan);
+        }
+
+        .status-item .up {
+            color: var(--acid);
+        }
+
+        .status-item .ai {
+            color: var(--magenta);
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--acid);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+            box-shadow: 0 0 6px var(--acid);
+        }
+
+        @keyframes statusScroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* ═══ SECTIONS ═══ */
+        .section {
+            position: relative;
+            padding: 110px 56px;
+            z-index: 1;
+        }
+
+        .section-alt {
+            background: var(--surface);
+            border-top: 1px solid var(--border-lo);
+            border-bottom: 1px solid var(--border-lo);
+        }
+
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--magenta);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .section-title {
+            font-family: var(--font-body);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+        .section-sub {
+            font-family: var(--font-body);
+            font-size: 15px;
+            color: var(--text-dim);
+            max-width: 520px;
+            line-height: 1.8;
+        }
+
+        /* ═══ HERO ═══ */
+        .hero {
+            min-height: 100vh;
+            padding-top: 160px;
+            display: grid;
+            grid-template-columns: 1fr 480px;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--acid);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding: 6px 14px;
+            border: 1px solid rgba(57, 255, 20, 0.2);
+            background: rgba(57, 255, 20, 0.05);
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: 48px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            color: var(--text);
+            margin-bottom: 24px;
+        }
+
+        .hero h1 .accent {
+            color: var(--cyan);
+        }
+
+        .hero-sub {
+            font-family: var(--font-body);
+            font-size: 17px;
+            color: var(--text-mid);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            max-width: 480px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 14px 32px;
+            background: var(--cyan);
+            color: var(--bg);
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 40px rgba(0, 210, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 14px 32px;
+            background: transparent;
+            color: var(--text-mid);
+            border: 1px solid var(--border-md);
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+            border-color: var(--border-hi);
+        }
+
+        /* Hero dashboard preview */
+        .hero-visual {
+            position: relative;
+        }
+
+        .hero-dashboard {
+            background: var(--panel);
+            border: 1px solid var(--border-md);
+            padding: 24px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 60px rgba(0, 210, 255, 0.06);
+        }
+
+        .hero-dashboard::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--acid) 40%, var(--magenta) 70%, transparent);
+        }
+
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dash-title {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .dash-live {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--acid);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dash-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dash-metric {
+            padding: 12px;
+            background: rgba(0, 210, 255, 0.03);
+            border: 1px solid var(--border-lo);
+        }
+
+        .dash-metric-label {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .dash-metric-val {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .dash-metric:nth-child(1) .dash-metric-val {
+            color: var(--cyan);
+            text-shadow: 0 0 12px rgba(0, 210, 255, 0.4);
+        }
+
+        .dash-metric:nth-child(2) .dash-metric-val {
+            color: var(--acid);
+            text-shadow: 0 0 12px rgba(57, 255, 20, 0.4);
+        }
+
+        .dash-metric:nth-child(3) .dash-metric-val {
+            color: var(--magenta);
+            text-shadow: 0 0 12px rgba(255, 0, 144, 0.4);
+        }
+
+        .dash-metric-change {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            margin-top: 4px;
+        }
+
+        /* SVG chart in hero */
+        .dash-chart {
+            width: 100%;
+            height: 140px;
+        }
+
+        .dash-chart .line-actual {
+            stroke: var(--cyan);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawLine 2s ease forwards 1.8s;
+        }
+
+        .dash-chart .line-forecast {
+            stroke: var(--magenta);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 5 5;
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+            animation: drawLine 2s ease forwards 2.2s;
+        }
+
+        .dash-chart .area-fill {
+            fill: url(#cyanGrad);
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 3s;
+        }
+
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 0.15;
+            }
+        }
+
+        .dash-conf {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .conf-badge {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: var(--bg);
+            background: var(--cyan);
+            padding: 3px 10px;
+        }
+
+        .conf-time {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        /* ═══ TRUST STRIP ═══ */
+        .trust-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            padding: 40px 56px;
+            border-top: 1px solid var(--border-lo);
+            border-bottom: 1px solid var(--border-lo);
+        }
+
+        .trust-strip span {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .trust-strip span:hover {
+            opacity: 0.9;
+        }
+
+        .trust-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.4;
+        }
+
+        /* ═══ STATS BAND ═══ */
+        .stats-band {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--border-lo);
+            border-bottom: 1px solid var(--border-lo);
+        }
+
+        .stat-item {
+            padding: 40px 32px;
+            text-align: center;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .stat-item:not(:last-child) {
+            border-right: 1px solid var(--border-lo);
+        }
+
+        .stat-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .stat-item:nth-child(1)::before {
+            background: var(--cyan);
+        }
+
+        .stat-item:nth-child(2)::before {
+            background: var(--acid);
+        }
+
+        .stat-item:nth-child(3)::before {
+            background: var(--magenta);
+        }
+
+        .stat-item:nth-child(4)::before {
+            background: var(--amber);
+        }
+
+        .stat-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-item:hover {
+            background: rgba(0, 210, 255, 0.02);
+        }
+
+        .stat-val {
+            font-family: var(--font-mono);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .stat-item:nth-child(1) .stat-val {
+            color: var(--cyan);
+            text-shadow: 0 0 16px rgba(0, 210, 255, 0.3);
+        }
+
+        .stat-item:nth-child(2) .stat-val {
+            color: var(--acid);
+            text-shadow: 0 0 16px rgba(57, 255, 20, 0.3);
+        }
+
+        .stat-item:nth-child(3) .stat-val {
+            color: var(--magenta);
+            text-shadow: 0 0 16px rgba(255, 0, 144, 0.3);
+        }
+
+        .stat-item:nth-child(4) .stat-val {
+            color: var(--amber);
+            text-shadow: 0 0 16px rgba(255, 183, 0, 0.3);
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ═══ FEATURES 3×2 GRID ═══ */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border-lo);
+            border: 1px solid var(--border-lo);
+            margin-top: 48px;
+        }
+
+        .feature-card {
+            background: var(--panel);
+            padding: 36px 32px;
+            position: relative;
+            transition: background 0.3s;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            background: var(--panel-hi);
+        }
+
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 0;
+            transition: height 0.4s ease;
+        }
+
+        .feature-card:nth-child(1)::before,
+        .feature-card:nth-child(4)::before {
+            background: var(--cyan);
+        }
+
+        .feature-card:nth-child(2)::before,
+        .feature-card:nth-child(5)::before {
+            background: var(--acid);
+        }
+
+        .feature-card:nth-child(3)::before,
+        .feature-card:nth-child(6)::before {
+            background: var(--magenta);
+        }
+
+        .feature-card:hover::before {
+            height: 100%;
+        }
+
+        .feature-idx {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        .feature-title {
+            font-family: var(--font-body);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            font-family: var(--font-body);
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .feature-tag {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border: 1px solid;
+            display: inline-block;
+        }
+
+        .tag-cyan {
+            color: var(--cyan);
+            border-color: rgba(0, 210, 255, 0.3);
+            background: rgba(0, 210, 255, 0.05);
+        }
+
+        .tag-acid {
+            color: var(--acid);
+            border-color: rgba(57, 255, 20, 0.3);
+            background: rgba(57, 255, 20, 0.05);
+        }
+
+        .tag-magenta {
+            color: var(--magenta);
+            border-color: rgba(255, 0, 144, 0.3);
+            background: rgba(255, 0, 144, 0.05);
+        }
+
+        /* ═══ HOW IT WORKS ═══ */
+        .how-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            margin-top: 48px;
+        }
+
+        .how-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .how-step {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--cyan);
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+            min-width: 48px;
+        }
+
+        .step-content h4 {
+            font-family: var(--font-body);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .step-content p {
+            font-family: var(--font-body);
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.7;
+        }
+
+        .how-visual {
+            background: var(--panel);
+            border: 1px solid var(--border-md);
+            padding: 32px;
+            position: relative;
+        }
+
+        .how-visual::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan), var(--acid), transparent);
+        }
+
+        .how-visual-title {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .pipeline-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border-lo);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-mid);
+            transition: all 0.3s;
+        }
+
+        .pipeline-step:hover {
+            border-color: var(--border-hi);
+            background: rgba(0, 210, 255, 0.03);
+            color: var(--text);
+        }
+
+        .pipeline-step .step-icon {
+            font-size: 16px;
+        }
+
+        .pipeline-step .step-status {
+            margin-left: auto;
+        }
+
+        .pipeline-step .step-status.ok {
+            color: var(--acid);
+        }
+
+        /* ═══ TESTIMONIALS ═══ */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .testimonial-card {
+            background: var(--panel);
+            border: 1px solid var(--border-md);
+            padding: 32px;
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .testimonial-card .quote-mark {
+            position: absolute;
+            top: 16px;
+            right: 24px;
+            font-size: 64px;
+            color: var(--cyan);
+            opacity: 0.04;
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+
+        .tc-stars {
+            color: var(--amber);
+            font-size: 14px;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .tc-quote {
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-style: italic;
+            color: var(--text-mid);
+            line-height: 1.8;
+            margin-bottom: 24px;
+        }
+
+        .tc-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .tc-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--bg);
+        }
+
+        .tc-avatar.av-cyan {
+            background: var(--cyan);
+        }
+
+        .tc-avatar.av-acid {
+            background: var(--acid);
+        }
+
+        .tc-avatar.av-magenta {
+            background: var(--magenta);
+        }
+
+        .tc-name {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text);
+            letter-spacing: 1px;
+        }
+
+        .tc-role {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        .tc-result {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-lo);
+        }
+
+        .tc-result-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .tc-result-val {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--acid);
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.3);
+        }
+
+        /* ═══ CTA SECTION ═══ */
+        .cta-section {
+            text-align: center;
+            padding: 140px 56px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 210, 255, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-section h2 {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--text);
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section p {
+            font-family: var(--font-body);
+            font-size: 16px;
+            color: var(--text-dim);
+            max-width: 480px;
+            margin: 0 auto 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section .btn-primary {
+            position: relative;
+            z-index: 1;
+            padding: 16px 48px;
+            font-size: 13px;
+        }
+
+        /* ═══ FOOTER ═══ */
+        .footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border-lo);
+            padding: 80px 56px 0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr repeat(3, auto);
+            gap: 80px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand .footer-logo {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--cyan);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .footer-brand .footer-tagline {
+            font-family: var(--font-body);
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.7;
+            max-width: 280px;
+        }
+
+        .footer-col h4 {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .footer-col a {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+            transition: color 0.3s;
+        }
+
+        .footer-col a:hover {
+            color: var(--cyan);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            border-top: 1px solid var(--border-lo);
+        }
+
+        .footer-copy {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        .footer-status {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ═══ SCROLL REVEAL ═══ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-d1 {
+            transition-delay: 0.1s;
+        }
+
+        .reveal-d2 {
+            transition-delay: 0.2s;
+        }
+
+        .reveal-d3 {
+            transition-delay: 0.3s;
+        }
+
+        .reveal-d4 {
+            transition-delay: 0.4s;
+        }
+
+        .reveal-d5 {
+            transition-delay: 0.5s;
+        }
+
+        .reveal-d6 {
+            transition-delay: 0.6s;
+        }
+
+        /* ═══ PAGE LOAD FADE UP ═══ */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-1 {
+            animation: fadeUp 0.7s ease forwards 0.3s;
+            opacity: 0;
+        }
+
+        .fade-2 {
+            animation: fadeUp 0.7s ease forwards 0.5s;
+            opacity: 0;
+        }
+
+        .fade-3 {
+            animation: fadeUp 0.7s ease forwards 0.7s;
+            opacity: 0;
+        }
+
+        .fade-4 {
+            animation: fadeUp 0.7s ease forwards 0.9s;
+            opacity: 0;
+        }
+
+        .fade-5 {
+            animation: fadeUp 0.7s ease forwards 1.1s;
+            opacity: 0;
+        }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .how-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .stats-band {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .section {
+                padding: 80px 24px;
+            }
+
+            .nav {
+                padding: 0 24px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-band {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-item:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--border-lo);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- AMBIENT ORBS -->
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-magenta"></div>
+    <div class="orb orb-acid"></div>
+
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- ═══ NAVIGATION ═══ -->
+    <nav class="nav">
+        <a href="/" class="nav-logo">PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI</a>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#feedback">Feedback</a></li>
+            <li><a href="/">Dashboard</a></li>
+        </ul>
+        <a href="/" class="nav-cta">Launch Dashboard →</a>
+    </nav>
+
+    <!-- ═══ STATUS BAR ═══ -->
+    <div class="status-bar">
+        <div class="status-scroll">
+            <span class="status-item"><span class="pulse-dot"></span> SYSTEM ONLINE</span>
+            <span class="status-item">REVENUE: <span class="val">₹4,79,800</span> <span class="up">▲12.4%</span></span>
+            <span class="status-item">AVG ORDER: <span class="val">₹29,987</span></span>
+            <span class="status-item">GROWTH: <span class="ai">178.2% AI PREDICTED</span></span>
+            <span class="status-item">CONFIDENCE: <span class="val">96.8%</span></span>
+            <span class="status-item">LATENCY: <span class="val">
+                    <0.3s< /span>
+                </span>
+                <span class="status-item">INGESTION: <span class="val">2.4M ROWS/SEC</span></span>
+                <!-- duplicate for seamless scroll -->
+                <span class="status-item"><span class="pulse-dot"></span> SYSTEM ONLINE</span>
+                <span class="status-item">REVENUE: <span class="val">₹4,79,800</span> <span
+                        class="up">▲12.4%</span></span>
+                <span class="status-item">AVG ORDER: <span class="val">₹29,987</span></span>
+                <span class="status-item">GROWTH: <span class="ai">178.2% AI PREDICTED</span></span>
+                <span class="status-item">CONFIDENCE: <span class="val">96.8%</span></span>
+                <span class="status-item">LATENCY: <span class="val">
+                        <0.3s< /span>
+                    </span>
+                    <span class="status-item">INGESTION: <span class="val">2.4M ROWS/SEC</span></span>
+        </div>
+    </div>
+
+    <!-- ═══ HERO ═══ -->
+    <section class="section hero">
+        <div>
+            <div class="hero-badge fade-1">
+                <span class="pulse-dot"></span>
+                MODEL v2.4 — LIVE
+            </div>
+            <h1 class="fade-2">
+                YOUR REVENUE,<br><span class="accent">PREDICTED.</span>
+            </h1>
+            <p class="hero-sub fade-3">
+                PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI for teams who can't afford to be wrong. Know your
+                numbers before the quarter ends.
+            </p>
+            <div class="hero-actions fade-4">
+                <a href="/" class="btn-primary">Launch Dashboard →</a>
+                <a href="#how" class="btn-ghost">How It Works</a>
+            </div>
+        </div>
+
+        <div class="hero-visual fade-5">
+            <div class="hero-dashboard">
+                <div class="dash-header">
+                    <span class="dash-title">// REVENUE_FORECAST</span>
+                    <span class="dash-live"><span class="pulse-dot"></span> LIVE</span>
+                </div>
+                <div class="dash-metrics">
+                    <div class="dash-metric">
+                        <div class="dash-metric-label">REVENUE</div>
+                        <div class="dash-metric-val" id="hero-rev">₹4,79,800</div>
+                        <div class="dash-metric-change" style="color: var(--acid);">▲ 12.4%</div>
+                    </div>
+                    <div class="dash-metric">
+                        <div class="dash-metric-label">AVG ORDER</div>
+                        <div class="dash-metric-val">₹29,987</div>
+                        <div class="dash-metric-change" style="color: var(--acid);">▲ 8.2%</div>
+                    </div>
+                    <div class="dash-metric">
+                        <div class="dash-metric-label">GROWTH</div>
+                        <div class="dash-metric-val">178.2%</div>
+                        <div class="dash-metric-change" style="color: var(--magenta);">AI PREDICTED</div>
+                    </div>
+                </div>
+
+                <!-- SVG Chart with draw animation -->
+                <svg class="dash-chart" viewBox="0 0 440 140" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="var(--cyan)" stop-opacity="0.3" />
+                            <stop offset="100%" stop-color="var(--cyan)" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <path class="area-fill"
+                        d="M0,120 L30,105 L70,95 L110,80 L150,85 L190,65 L230,55 L270,45 L310,38 L350,30 L390,20 L440,15 L440,140 L0,140Z" />
+                    <path class="line-actual"
+                        d="M0,120 L30,105 L70,95 L110,80 L150,85 L190,65 L230,55 L270,45 L310,38 L350,30 L390,20 L440,15" />
+                    <path class="line-forecast" d="M310,38 L350,28 L390,18 L440,8"
+                        style="stroke-dasharray: 200; stroke-dashoffset: 200;" />
+                </svg>
+
+                <div class="dash-conf">
+                    <span class="conf-badge">96.8% CONF</span>
+                    <span class="conf-time">UPDATED <span id="hero-timer">0.3s</span> AGO</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ TRUST STRIP ═══ -->
+    <div class="trust-strip reveal">
+        <span class="trust-label">TRUSTED BY</span>
+        <span>ZOMATO</span>
+        <span>RAZORPAY</span>
+        <span>CRED</span>
+        <span>PHONEPE</span>
+        <span>FRESHWORKS</span>
+        <span>ZEPTO</span>
+    </div>
+
+    <!-- ═══ STATS BAND ═══ -->
+    <div class="stats-band reveal">
+        <div class="stat-item">
+            <div class="stat-val">₹4,79,800</div>
+            <div class="stat-label">CUMULATIVE REVENUE</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val">₹29,987</div>
+            <div class="stat-label">AVG ORDER VALUE</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val">178.2%</div>
+            <div class="stat-label">AI PREDICTED GROWTH</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val">&lt;0.3s</div>
+            <div class="stat-label">PREDICTION LATENCY</div>
+        </div>
+    </div>
+
+    <!-- ═══ FEATURES ═══ -->
+    <section class="section" id="features">
+        <span class="section-label reveal">// CAPABILITIES</span>
+        <h2 class="section-title reveal reveal-d1">Built for Revenue Intelligence</h2>
+        <p class="section-sub reveal reveal-d2">Every feature engineered to turn your sales data into strategic
+            foresight.</p>
+
+        <div class="features-grid">
+            <div class="feature-card reveal reveal-d1">
+                <div class="feature-idx">01 / 06</div>
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Real-Time Forecasting</div>
+                <div class="feature-desc">Revenue predictions updated in real-time as new data flows in. Sub-second
+                    latency on all computations.</div>
+                <span class="feature-tag tag-cyan">CORE</span>
+            </div>
+            <div class="feature-card reveal reveal-d2">
+                <div class="feature-idx">02 / 06</div>
+                <div class="feature-icon">🧠</div>
+                <div class="feature-title">AI Sensitivity Engine</div>
+                <div class="feature-desc">Model growth scenarios by adjusting conversion rates and deal sizes. See
+                    impact instantly.</div>
+                <span class="feature-tag tag-magenta">AI</span>
+            </div>
+            <div class="feature-card reveal reveal-d3">
+                <div class="feature-idx">03 / 06</div>
+                <div class="feature-icon">📊</div>
+                <div class="feature-title">Confidence Intervals</div>
+                <div class="feature-desc">90% confidence bands on every forecast. Know the range, not just the point
+                    estimate.</div>
+                <span class="feature-tag tag-acid">ANALYTICS</span>
+            </div>
+            <div class="feature-card reveal reveal-d4">
+                <div class="feature-idx">04 / 06</div>
+                <div class="feature-icon">🌍</div>
+                <div class="feature-title">Multi-Region Tracking</div>
+                <div class="feature-desc">Track sales across countries and states. Granular location intelligence at
+                    your fingertips.</div>
+                <span class="feature-tag tag-cyan">GLOBAL</span>
+            </div>
+            <div class="feature-card reveal reveal-d5">
+                <div class="feature-idx">05 / 06</div>
+                <div class="feature-icon">🔄</div>
+                <div class="feature-title">Revenue Decomposition</div>
+                <div class="feature-desc">Break down revenue by category, region, and time period. Understand what
+                    drives growth.</div>
+                <span class="feature-tag tag-acid">INSIGHTS</span>
+            </div>
+            <div class="feature-card reveal reveal-d6">
+                <div class="feature-idx">06 / 06</div>
+                <div class="feature-icon">📈</div>
+                <div class="feature-title">Strategic KPI Dashboard</div>
+                <div class="feature-desc">Total sales, AOV, growth rate — all key metrics at a glance with trend
+                    indicators.</div>
+                <span class="feature-tag tag-magenta">DASHBOARD</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ HOW IT WORKS ═══ -->
+    <section class="section section-alt" id="how">
+        <span class="section-label reveal">// PROCESS</span>
+        <h2 class="section-title reveal reveal-d1">Intelligence Pipeline</h2>
+        <p class="section-sub reveal reveal-d2">From raw data to strategic insight in four steps.</p>
+
+        <div class="how-grid">
+            <div class="how-steps">
+                <div class="how-step reveal reveal-d1">
+                    <div class="step-num">01</div>
+                    <div class="step-content">
+                        <h4>Data Ingestion</h4>
+                        <p>Connect your sales data via manual entry or CSV import. Our pipeline handles 2.4M rows/sec.
+                        </p>
+                    </div>
+                </div>
+                <div class="how-step reveal reveal-d2">
+                    <div class="step-num">02</div>
+                    <div class="step-content">
+                        <h4>Pattern Recognition</h4>
+                        <p>ML models identify trends, seasonality, and anomalies across your historical data.</p>
+                    </div>
+                </div>
+                <div class="how-step reveal reveal-d3">
+                    <div class="step-num">03</div>
+                    <div class="step-content">
+                        <h4>Forecast Generation</h4>
+                        <p>Revenue predictions with 90% confidence intervals, updated in real-time.</p>
+                    </div>
+                </div>
+                <div class="how-step reveal reveal-d4">
+                    <div class="step-num">04</div>
+                    <div class="step-content">
+                        <h4>Strategic Action</h4>
+                        <p>Sensitivity analysis lets you model "what-if" scenarios for smarter decisions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="how-visual reveal reveal-d3">
+                <div class="how-visual-title">// SYSTEM_PIPELINE</div>
+                <div class="pipeline-step"><span class="step-icon">📥</span> DATA INGESTION <span
+                        class="step-status ok">● ACTIVE</span></div>
+                <div class="pipeline-step"><span class="step-icon">🔍</span> PATTERN ANALYSIS <span
+                        class="step-status ok">● ACTIVE</span></div>
+                <div class="pipeline-step"><span class="step-icon">🧮</span> MODEL TRAINING <span
+                        class="step-status ok">● ACTIVE</span></div>
+                <div class="pipeline-step"><span class="step-icon">📊</span> FORECAST ENGINE <span
+                        class="step-status ok">● ACTIVE</span></div>
+                <div class="pipeline-step"><span class="step-icon">🎯</span> CONFIDENCE SCORING <span
+                        class="step-status ok">● 96.8%</span></div>
+                <div class="pipeline-step"><span class="step-icon">🚀</span> DASHBOARD DELIVERY <span
+                        class="step-status ok">● LIVE</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ TESTIMONIALS ═══ -->
+    <section class="section" id="feedback">
+        <span class="section-label reveal">// FEEDBACK</span>
+        <h2 class="section-title reveal reveal-d1">What Teams Are Saying</h2>
+
+        <div class="testimonials-grid">
+            <div class="testimonial-card reveal reveal-d1">
+                <div class="quote-mark">"</div>
+                <div class="tc-stars">★★★★★</div>
+                <p class="tc-quote">"Antigravity replaced our entire forecasting spreadsheet nightmare. We now predict
+                    quarterly revenue within 3% accuracy."</p>
+                <div class="tc-author">
+                    <div class="tc-avatar av-cyan">AP</div>
+                    <div>
+                        <div class="tc-name">ARJUN PATEL</div>
+                        <div class="tc-role">VP SALES, FINTECH STARTUP</div>
+                    </div>
+                </div>
+                <div class="tc-result">
+                    <span class="tc-result-label">FORECAST ACCURACY</span>
+                    <span class="tc-result-val">+340%</span>
+                </div>
+            </div>
+
+            <div class="testimonial-card reveal reveal-d2">
+                <div class="quote-mark">"</div>
+                <div class="tc-stars">★★★★★</div>
+                <p class="tc-quote">"The sensitivity analysis alone justified the investment. We modeled conversion
+                    scenarios and hit our target a month early."</p>
+                <div class="tc-author">
+                    <div class="tc-avatar av-acid">SK</div>
+                    <div>
+                        <div class="tc-name">SNEHA KUMAR</div>
+                        <div class="tc-role">HEAD OF GROWTH, SAAS CO</div>
+                    </div>
+                </div>
+                <div class="tc-result">
+                    <span class="tc-result-label">REVENUE IMPACT</span>
+                    <span class="tc-result-val">+₹12L/MO</span>
+                </div>
+            </div>
+
+            <div class="testimonial-card reveal reveal-d3">
+                <div class="quote-mark">"</div>
+                <div class="tc-stars">★★★★★</div>
+                <p class="tc-quote">"Finally, a dashboard that feels like mission control. Real-time data, AI
+                    predictions, and it looks incredible."</p>
+                <div class="tc-author">
+                    <div class="tc-avatar av-magenta">RV</div>
+                    <div>
+                        <div class="tc-name">RAHUL VERMA</div>
+                        <div class="tc-role">CTO, ECOMMERCE PLATFORM</div>
+                    </div>
+                </div>
+                <div class="tc-result">
+                    <span class="tc-result-label">DECISION SPEED</span>
+                    <span class="tc-result-val">4× FASTER</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ CTA ═══ -->
+    <section class="cta-section">
+        <span class="section-label reveal">// TAKE_ACTION</span>
+        <h2 class="reveal reveal-d1">Stop Guessing. Start Knowing.</h2>
+        <p class="reveal reveal-d2">PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI for teams who can't afford to be
+            wrong.</p>
+        <a href="/" class="btn-primary reveal reveal-d3">Launch Your Dashboard →</a>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo">PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI</div>
+                <p class="footer-tagline">PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI. Revenue forecasting powered
+                    by machine learning for teams who move fast.</p>
+            </div>
+            <div class="footer-col">
+                <h4>PRODUCT</h4>
+                <a href="/">Dashboard</a>
+                <a href="#features">Features</a>
+                <a href="/insights">Insights</a>
+                <a href="/sales">Sales Data</a>
+            </div>
+            <div class="footer-col">
+                <h4>RESOURCES</h4>
+                <a href="#">Documentation</a>
+                <a href="#">API Reference</a>
+                <a href="#">Changelog</a>
+            </div>
+            <div class="footer-col">
+                <h4>COMPANY</h4>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+                <a href="#">Careers</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copy">© 2026 PREDICTIVE SALES INTELLIGENCE FROM ANTIGRAVITY AI. ALL RIGHTS
+                RESERVED.</span>
+            <span class="footer-status">
+                <span class="pulse-dot"></span>
+                ALL SYSTEMS OPERATIONAL
+            </span>
+        </div>
+    </footer>
+
+    <!-- ═══ JAVASCRIPT ═══ -->
+    <script>
+        /* ── Custom Cursor ── */
+        const dot = document.getElementById('cursorDot');
+        const ring = document.getElementById('cursorRing');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            dot.style.left = mouseX - 5 + 'px';
+            dot.style.top = mouseY - 5 + 'px';
+        });
+
+        function animateRing() {
+            ringX += (mouseX - ringX) * 0.1;
+            ringY += (mouseY - ringY) * 0.1;
+            ring.style.left = ringX - 16 + 'px';
+            ring.style.top = ringY - 16 + 'px';
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        // Hover state for interactables
+        document.querySelectorAll('a, button, input, select, .feature-card, .testimonial-card').forEach(el => {
+            el.addEventListener('mouseenter', () => dot.classList.add('hover'));
+            el.addEventListener('mouseleave', () => dot.classList.remove('hover'));
+        });
+
+        /* ── Scroll Reveal (IntersectionObserver) ── */
+        const revealEls = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealEls.forEach(el => observer.observe(el));
+
+        /* ── Hero timer ── */
+        let sec = 0;
+        setInterval(() => {
+            sec = parseFloat((sec + 0.1).toFixed(1));
+            const t = document.getElementById('hero-timer');
+            if (t) t.textContent = sec.toFixed(1) + 's';
+        }, 100);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Analytics Command Center — Data Insights</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .insights-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .insights-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Data Table */
+        .table-wrap {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-btn);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+        }
+
+        th {
+            background: #F9FAFB;
+            color: var(--text-secondary);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        tbody tr:nth-child(even) {
+            background: #F9FAFB;
+        }
+
+        tbody tr:hover {
+            background: #F3F4F6;
+        }
+
+        /* Amount column right-aligned and accent color */
+        th:last-child,
+        td:last-child {
+            text-align: right;
+        }
+
+        td:last-child {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Chart */
+        .chart-container {
+            position: relative;
+            height: 320px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Center label logic can be handled via plugin or absolute positioned div */
+        .chart-center-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .chart-center-label span {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .chart-center-label strong {
+            display: block;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* Sidebar & Overlay */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -260px;
+            width: 260px;
+            height: 100%;
+            z-index: 1000;
+            padding-top: 80px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            transition: left 0.3s ease;
+        }
+
+        #sidebar.open {
+            left: 0;
+        }
+
+        #sidebar a {
+            display: block;
+            padding: 16px 24px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        #sidebar a:hover {
+            color: var(--accent);
+            background: #F9FAFB;
+            padding-left: 28px;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 999;
+            background: rgba(17, 24, 39, 0.4);
+            backdrop-filter: blur(2px);
+        }
+
+        #overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hamburger {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar">
+        <a href="/" onclick="closeSidebar()">Home</a>
+        <a href="/sales" onclick="closeSidebar()">Sales Operations</a>
+        <a href="/insights" onclick="closeSidebar()">Data Insights</a>
+    </div>
+    <div id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="container animate-fade-up">
+        <!-- Top Nav -->
+        <div class="top-nav">
+            <div class="hamburger" onclick="toggleSidebar()">☰</div>
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header
+            style="text-align: center; border: none; padding: 0; margin-bottom: 40px; box-shadow: none; background: transparent;">
+            <h1>Data Insights</h1>
+            <p style="color: var(--text-secondary); font-size: 1rem;">Predictive Analytics Command Center</p>
+        </header>
+
+        <div class="insights-container">
+            <!-- Table card -->
+            <div class="card">
+                <span class="section-label">Recent Sales Records</span>
+                <h2>Historical Records</h2>
+                <div class="table-wrap">
+                    <table id="physical-data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Chart card -->
+            <div class="card">
+                <span class="section-label">Current Calendar Year</span>
+                <h2>Category Breakdown</h2>
+                <div class="chart-container" style="margin-top: 16px;">
+                    <canvas id="revenue-mix-chart"></canvas>
+                    <div class="chart-center-label" id="donut-center-label" style="display: none;">
+                        <span>Total Revenue</span>
+                        <strong id="donut-total">₹0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer style="text-align: center; padding: 40px 0; color: var(--text-secondary); font-size: 0.875rem;">
+            Predictive Analytics Command Center &copy; 2026
+        </footer>
+    </div>
+
+    <script>
+        // Sidebar logic
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('overlay').classList.add('open');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('open');
+        }
+
+        // Format currency
+        const format = (v) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v);
+
+        async function loadInsightsData() {
+            try {
+                const response = await fetch('/api/insights_data');
+                const data = await response.json();
+
+                // Populate table
+                const tableBody = document.querySelector('#physical-data-table tbody');
+                tableBody.innerHTML = '';
+                data.physical_data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${row.Date}</td>
+                        <td>${row.Category}</td>
+                        <td style="color: var(--accent); font-weight: 500;">₹${row.Amount.toLocaleString()}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+
+                // Calculate total for center label
+                const totalRevenue = data.revenue_mix.reduce((acc, curr) => acc + curr.revenue, 0);
+                document.getElementById('donut-total').innerText = format(totalRevenue);
+                document.getElementById('donut-center-label').style.display = 'block';
+
+                Chart.defaults.color = '#6B7280';
+                Chart.defaults.font.family = "'Inter', sans-serif";
+
+                // Create pie chart with refined palette
+                const ctx = document.getElementById('revenue-mix-chart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.revenue_mix.map(item => item.category),
+                        datasets: [{
+                            data: data.revenue_mix.map(item => item.revenue),
+                            backgroundColor: [
+                                '#4F46E5', // Slate Blue
+                                '#0EA5E9', // Sky Blue
+                                '#10B981', // Emerald
+                                '#F59E0B', // Amber
+                                '#8B5CF6', // Violet
+                                '#F43F5E'  // Rose
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        layout: {
+                            padding: { bottom: 20 }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    boxWidth: 8
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#FFFFFF',
+                                titleColor: '#111827',
+                                bodyColor: '#6B7280',
+                                borderColor: '#E5E7EB',
+                                borderWidth: 1,
+                                padding: 12,
+                                boxPadding: 6,
+                                usePointStyle: true,
+                                callbacks: {
+                                    label: function (context) {
+                                        const dataset = context.dataset;
+                                        const total = dataset.data.reduce((a, b) => a + b, 0);
+                                        const value = dataset.data[context.dataIndex];
+                                        const percentage = ((value / total) * 100).toFixed(1) + '%';
+                                        return `${context.label}: ${format(value)} (${percentage})`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error('Error loading insights data:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadInsightsData);
+    </script>
+</body>
+
+</html>

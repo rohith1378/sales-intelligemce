@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Analytics Command Center</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Specific page adjustments for index.html */
+        .hero {
+            text-align: center;
+            padding: 40px 20px 24px;
+            margin-bottom: 32px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            margin: 0;
+            max-width: 600px;
+            margin-inline: auto;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+
+            .grid-2,
+            .kpi-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* Range slider styling for sensitivity block */
+        .controls-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            outline: none;
+            border: none;
+            padding: 0;
+            margin-top: 12px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .results-col {
+            background: #F9FAFB;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            padding: 24px;
+        }
+
+        .metric {
+            font-family: var(--font-body);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .metric-diff {
+            font-family: var(--font-body);
+            font-variant-numeric: tabular-nums;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #10B981;
+            /* Emerald */
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 4px;
+            margin-top: 16px;
+        }
+
+        .metric-label:first-child {
+            margin-top: 0;
+        }
+
+        /* Layout Structure */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -260px;
+            width: 260px;
+            height: 100%;
+            z-index: 1000;
+            padding-top: 80px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            transition: left 0.3s ease;
+        }
+
+        #sidebar.open {
+            left: 0;
+        }
+
+        #sidebar a {
+            display: block;
+            padding: 16px 24px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        #sidebar a:hover {
+            color: var(--accent);
+            background: #F9FAFB;
+            padding-left: 28px;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 999;
+            background: rgba(17, 24, 39, 0.4);
+            backdrop-filter: blur(2px);
+        }
+
+        #overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hamburger {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar">
+        <a href="/" onclick="closeSidebar()">Home</a>
+        <a href="/sales" onclick="closeSidebar()">Sales Operations</a>
+        <a href="/insights" onclick="closeSidebar()">Data Insights</a>
+    </div>
+    <div id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="container animate-fade-up">
+
+        <!-- Top Nav -->
+        <div class="top-nav">
+            <div class="hamburger" onclick="toggleSidebar()">☰</div>
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+        </div>
+
+        <!-- Hero Header -->
+        <div class="hero">
+            <h1>Predictive Sales Intelligence</h1>
+            <p>Strategic Revenue Command Center by AntiGravity AI</p>
+        </div>
+
+        <!-- KPI Value Cards -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <h3>Total Revenue</h3>
+                <div class="value text-accent" id="kpi-total-sales">₹0</div>
+                <div class="trend text-muted">Cumulative</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Avg Order Value</h3>
+                <div class="value text-accent" id="kpi-aov">₹0</div>
+                <div class="trend text-muted">Per Transaction</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Projected Growth</h3>
+                <div class="value text-accent" id="kpi-growth">0%</div>
+                <div class="trend text-muted">AI Predicted</div>
+            </div>
+        </div>
+
+        <!-- Strategic Forecast Chart -->
+        <div class="card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <div>
+                    <span class="section-label">Strategic Forecast</span>
+                    <h2>Actual vs. AI Target</h2>
+                </div>
+                <div style="font-size: 0.75rem; color: #10B981; font-weight: 500;">
+                    96.8% Confidence
+                </div>
+            </div>
+            <div class="chart-wrap" style="margin-top: 16px;">
+                <canvas id="strategicChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Input New Sales Data -->
+            <div class="card">
+                <span class="section-label">Data Input</span>
+                <h3>Add Local Sales Entry</h3>
+                <form id="addSalesForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="orderDate">Order Date</label>
+                            <input type="date" id="orderDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="country">Country</label>
+                            <select id="country" required>
+                                <option value="">Select Country</option>
+                                <option value="USA">USA</option>
+                                <option value="India">India</option>
+                                <option value="UK">UK</option>
+                                <option value="Germany">Germany</option>
+                                <option value="Canada">Canada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State/Province</label>
+                            <select id="state" required>
+                                <option value="">Select Country First</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <input type="text" id="category" placeholder="e.g. Software" required>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="amount">Sales Amount (₹)</label>
+                            <input type="number" id="amount" min="0" step="0.01" placeholder="Amount" required>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1; align-items: flex-start; margin-top: 8px;">
+                            <button type="submit" class="btn btn-primary">Add Record</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sensitivity Analysis -->
+            <div class="card">
+                <span class="section-label">Sensitivity Analysis</span>
+                <h3>Strategic Growth Levers</h3>
+                <div class="grid-2" style="gap: 24px; margin-top: 16px;">
+                    <div class="controls-col">
+                        <div class="control-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label for="conversionSlider">Conversion Increase</label>
+                                <strong style="color: var(--accent);"><span id="conversionValue">0</span>%</strong>
+                            </div>
+                            <input type="range" id="conversionSlider" min="0" max="30" value="0" step="1">
+                        </div>
+                        <div class="control-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label for="dealSizeSlider">Avg Deal Size Increase</label>
+                                <strong style="color: var(--accent);"><span id="dealSizeValue">0</span>%</strong>
+                            </div>
+                            <input type="range" id="dealSizeSlider" min="0" max="30" value="0" step="1">
+                        </div>
+                    </div>
+
+                    <div class="results-col">
+                        <div class="metric-label">Base Monthly Revenue</div>
+                        <div class="metric" id="baseRevenue">₹0</div>
+
+                        <div class="metric-label">Adjusted Revenue</div>
+                        <div class="metric" id="adjustedRevenue">₹0</div>
+
+                        <div class="metric-label">Potential Gain</div>
+                        <div class="metric-diff" id="revenueDiff">+₹0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="text-align: center; padding: 40px 0; color: var(--text-secondary); font-size: 0.875rem;">
+            Predictive Analytics Command Center &copy; 2026
+        </footer>
+    </div>
+
+    <script>
+        const format = (v) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v);
+
+        // Sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('overlay').classList.add('open');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('open');
+        }
+
+        // Location data
+        const locationData = {
+            "USA": ["California", "New York", "Texas", "Florida", "Washington"],
+            "India": ["Maharashtra", "Karnataka", "Delhi", "Tamil Nadu", "Telangana"],
+            "UK": ["London", "Manchester", "Birmingham", "Scotland", "Wales"],
+            "Germany": ["Berlin", "Bavaria", "Hamburg", "Hesse"],
+            "Canada": ["Ontario", "Quebec", "British Columbia", "Alberta"]
+        };
+
+        document.getElementById('country').addEventListener('change', function () {
+            const country = this.value;
+            const stateSelect = document.getElementById('state');
+            stateSelect.innerHTML = '<option value="">Select State</option>';
+
+            if (country && locationData[country]) {
+                locationData[country].forEach(state => {
+                    const option = document.createElement('option'); option.value = state; option.textContent = state;
+                    stateSelect.appendChild(option);
+                });
+            }
+        });
+
+        async function initDashboard() {
+            await updateKPIs();
+            await loadStrategicChart();
+            updateSensitivityAnalysis();
+        }
+
+        async function updateKPIs() {
+            try {
+                const response = await fetch('/api/kpis');
+                const data = await response.json();
+
+                animateCounter('kpi-total-sales', data.total_sales, true);
+                animateCounter('kpi-aov', data.average_order_value, true);
+                document.getElementById('kpi-growth').innerText = data.projected_growth.toFixed(1) + '%';
+            } catch (err) { }
+        }
+
+        function animateCounter(elementId, targetValue, isCurrency) {
+            const el = document.getElementById(elementId);
+            const duration = 1500;
+            const start = performance.now();
+
+            function update(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = targetValue * eased;
+
+                el.innerText = format(current);
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Charts
+        let strategicChartObj = null;
+
+        async function loadStrategicChart() {
+            try {
+                const histResponse = await fetch('/api/historical');
+                const histData = await histResponse.json();
+
+                const foreResponse = await fetch('/api/forecast');
+                const foreData = await foreResponse.json();
+
+                const ctx = document.getElementById('strategicChart').getContext('2d');
+                if (strategicChartObj) strategicChartObj.destroy();
+
+                const labels = [...histData.map(d => d.month), ...foreData.map(d => d.Month)];
+                const actualData = [...histData.map(d => d.revenue), ...new Array(foreData.length).fill(null)];
+                const forecastData = [...new Array(histData.length - 1).fill(null),
+                histData[histData.length - 1].revenue,
+                ...foreData.map(d => d['Expected Revenue'])];
+                const targetData = [...new Array(histData.length - 1).fill(null),
+                histData[histData.length - 1].revenue,
+                ...foreData.map(d => d['Target Revenue'])];
+                const upperData = [...new Array(histData.length - 1).fill(null),
+                histData[histData.length - 1].revenue,
+                ...foreData.map(d => d['Upper Bound'])];
+                const lowerData = [...new Array(histData.length - 1).fill(null),
+                histData[histData.length - 1].revenue,
+                ...foreData.map(d => d['Lower Bound'])];
+
+                Chart.defaults.color = '#6B7280';
+                Chart.defaults.font.family = "'Inter', sans-serif";
+
+                strategicChartObj = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Actual Revenue',
+                                data: actualData,
+                                borderColor: '#4F46E5', // Slate Blue
+                                backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.3,
+                                pointBackgroundColor: '#FFFFFF',
+                                pointBorderColor: '#4F46E5',
+                                pointRadius: 4,
+                                pointHoverRadius: 6
+                            },
+                            {
+                                label: 'AI Forecast',
+                                data: forecastData,
+                                borderColor: '#0EA5E9', // Sky Blue
+                                borderDash: [5, 5],
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 0,
+                                pointHoverRadius: 4
+                            },
+                            {
+                                label: 'Target Line',
+                                data: targetData,
+                                borderColor: '#F59E0B', // Amber
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Confidence Interval (90%)',
+                                data: upperData,
+                                borderColor: 'transparent',
+                                backgroundColor: 'rgba(14, 165, 233, 0.08)',
+                                fill: 4,
+                                pointRadius: 0,
+                                interaction: { mode: 'nearest' }
+                            },
+                            {
+                                label: 'Lower Bound',
+                                data: lowerData,
+                                borderColor: 'transparent',
+                                backgroundColor: 'transparent',
+                                fill: false,
+                                pointRadius: 0,
+                                interaction: { mode: 'nearest' }
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        scales: {
+                            y: {
+                                grid: { color: '#F3F4F6' },
+                                border: { display: false },
+                                ticks: {
+                                    callback: function (value) {
+                                        if (value >= 1000000) return '₹' + (value / 1000000).toFixed(1) + 'M';
+                                        if (value >= 1000) return '₹' + (value / 1000).toFixed(0) + 'k';
+                                        return '₹' + value;
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                border: { color: '#E5E7EB' }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    boxWidth: 8,
+                                    filter: function (item) {
+                                        // Hide confidence bounds from legend
+                                        return !item.text.includes('Bound') && !item.text.includes('Interval (90%)');
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#FFFFFF',
+                                titleColor: '#111827',
+                                bodyColor: '#6B7280',
+                                borderColor: '#E5E7EB',
+                                borderWidth: 1,
+                                padding: 12,
+                                usePointStyle: true,
+                                callbacks: {
+                                    label: function (context) {
+                                        if (context.dataset.label.includes('Lower Bound')) return null; // hide from tooltip body
+                                        if (context.parsed.y !== null) {
+                                            return `${context.dataset.label}: ${format(context.parsed.y)}`;
+                                        }
+                                        return null;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (e) { }
+        }
+
+        // Sensitivity Engine
+        const conversionSlider = document.getElementById('conversionSlider');
+        const dealSizeSlider = document.getElementById('dealSizeSlider');
+
+        conversionSlider.addEventListener('input', (e) => {
+            document.getElementById('conversionValue').innerText = e.target.value;
+            updateSensitivityAnalysis();
+        });
+
+        dealSizeSlider.addEventListener('input', (e) => {
+            document.getElementById('dealSizeValue').innerText = e.target.value;
+            updateSensitivityAnalysis();
+        });
+
+        async function updateSensitivityAnalysis() {
+            try {
+                const conversion = conversionSlider.value;
+                const dealSize = dealSizeSlider.value;
+                const response = await fetch(`/api/sensitivity?conversion=${conversion}&deal_size=${dealSize}`);
+                const data = await response.json();
+
+                document.getElementById('baseRevenue').innerText = format(data.base_revenue);
+                document.getElementById('adjustedRevenue').innerText = format(data.adjusted_revenue);
+                document.getElementById('revenueDiff').innerText = '+' + format(data.difference);
+            } catch (e) { }
+        }
+
+        // Sales Entry Form
+        document.getElementById('addSalesForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const orderDate = document.getElementById('orderDate').value;
+            const country = document.getElementById('country').value;
+            const state = document.getElementById('state').value;
+            const category = document.getElementById('category').value;
+            const amount = document.getElementById('amount').value;
+
+            if (!orderDate || !country || !state || !category || !amount) {
+                alert("Please fill in all fields."); return;
+            }
+
+            try {
+                const response = await fetch('/api/add_sales', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        order_date: orderDate,
+                        country: country,
+                        state: state,
+                        product_category: category,
+                        sales_amount: amount
+                    })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    alert('Record added! The charts will now recalculate.');
+                    document.getElementById('addSalesForm').reset();
+                    document.getElementById('state').innerHTML = '<option value="">Select Country First</option>';
+                    await initDashboard();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('An error occurred: ' + error.message);
+            }
+        });
+
+        initDashboard();
+    </script>
+</body>
+
+</html>
